@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manutenção de Planilha TPL</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            color: white;
+            background-color: #c00000;
+            padding: 5px;
+        }
+
+        h2 {
+            color: white;
+            background-color: #ff8c00;
+            padding: 5px;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        #login-status {
+            text-align: right;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        #login-status button {
+            cursor: pointer;
+            padding: 5px 10px;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid black;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            border: 1px solid #a0a0a0;
+            padding: 6px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        thead th {
+            background-color: #fff2cc;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid black;
+        }
+        
+        .header-dia { width: 100px; }
+        .header-dayofweek { width: 25px; }
+        .header-time { width: 120px; }
+        .header-obs { width: 150px; }
+
+        tbody td {
+            background-color: #ffffcc;
+        }
+        
+        .date-cell, .day-of-week {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        .day-of-week {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            padding: 8px 2px;
+            width: 25px;
+        }
+
+        .slot {
+            display: block;
+            min-height: 20px;
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 2px;
+            font-size: 0.9em;
+            padding: 2px;
+            cursor: pointer;
+        }
+
+        .slot.available {
+            background-color: #e6ffed; /* Verde claro para vaga disponível */
+        }
+
+        .slot.taken {
+            background-color: #d6e9f5; /* Azul claro para vaga ocupada */
+        }
+
+        .slot.my-slot {
+            background-color: #fffacd; /* Amarelo pálido para vaga do usuário logado */
+        }
+        
+        .slot:hover {
+            background-color: #c6e2ff; /* Azul mais forte no hover */
+        }
+        
+        .slot:focus {
+            background-color: #ffffff;
+            outline: 2px solid #007bff;
+            box-shadow: inset 0 0 3px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <script src="https://apis.google.com/js/platform.js" async defer></script>
+    <meta name="google-signin-client_id" content="1007715778865-eq4fjp4tg7ga54mcds2a02bki3ruulup.apps.googleusercontent.com">
+
+    <h1>TPL - Testemunho Público Local</h1>
+    <h2>Programação Semanal Permanente - MAIO</h2>
+    
+    <div id="login-status">
+        <span id="user-info">Não logado</span>
+        <div class="g-signin2" data-onsuccess="onSignIn"></div>
+    </div>
+
+    <table id="scheduleTable">
+        <thead>
+            <tr>
+                <th class="header-dia">DIA</th>
+                <th class="header-dayofweek"></th>
+                <th class="header-time">Manhã 7:00</th>
+                <th class="header-time">Manhã 9:00</th>
+                <th class="header-time">Tarde 14:00</th>
+                <th class="header-time">Tardinha 16:00</th>
+                <th class="header-time">Noite 18:00</th>
+                <th class="header-obs">Observações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="date-cell">05/05/2025</td>
+                <td class="day-of-week" rowspan="4">SEGUNDA</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">12/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">19/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">26/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">06/05/2025</td>
+                <td class="day-of-week" rowspan="4">TERÇA</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">13/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">20/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">27/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">07/05/2025</td>
+                <td class="day-of-week" rowspan="4">QUARTA</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">14/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">21/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">28/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">01/05/2025</td>
+                <td class="day-of-week" rowspan="4">QUINTA</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">08/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">15/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">22/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">02/05/2025</td>
+                <td class="day-of-week" rowspan="4">SEXTA</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">09/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">16/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">23/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">03/05/2025</td>
+                <td class="day-of-week" rowspan="5">SÁBADO</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">10/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">17/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">24/05/2025</td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">31/05/2025</td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">04/05/2025</td>
+                <td class="day-of-week" rowspan="4">DOMINGO</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">11/05/2025</td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+            <tr>
+                <td class="date-cell">18/05/2025</td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+             <tr>
+                <td class="date-cell">25/05/2025</td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                 <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div><div class="slot" contenteditable="false"></div></td>
+                <td><div class="slot" contenteditable="true"></div></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        let currentUserEmail = null;
+        // Adicione e-mails de administradores para que possam editar qualquer célula
+        let adminUsers = ["admin@example.com"]; 
+
+        function onSignIn(googleUser) {
+            const profile = googleUser.getBasicProfile();
+            currentUserEmail = profile.getEmail();
+            document.getElementById('user-info').textContent = `Logado como: ${profile.getName()}`;
+            console.log("Usuário logado:", currentUserEmail);
+            updateTablePermissions();
+        }
+
+        function signOut() {
+            const auth2 = gapi.auth2.getAuthInstance();
+            auth2.signOut().then(() => {
+                console.log('User signed out.');
+                currentUserEmail = null;
+                document.getElementById('user-info').textContent = "Não logado";
+                updateTablePermissions();
+            });
+        }
+
+        function updateTablePermissions() {
+            const slots = document.querySelectorAll('.slot');
+            slots.forEach(slot => {
+                const userEmailInSlot = slot.dataset.userEmail;
+                const isMySlot = userEmailInSlot === currentUserEmail;
+                const isOccupied = slot.textContent.trim() !== '';
+                const isAdmin = adminUsers.includes(currentUserEmail);
+
+                if (isAdmin) {
+                    slot.setAttribute('contenteditable', 'true');
+                    slot.classList.remove('available', 'taken', 'my-slot');
+                } else if (currentUserEmail) {
+                    if (isMySlot || !isOccupied) {
+                        slot.setAttribute('contenteditable', 'true');
+                    } else {
+                        slot.setAttribute('contenteditable', 'false');
+                    }
+                    slot.classList.remove('available', 'taken', 'my-slot');
+                    if (isMySlot) {
+                        slot.classList.add('my-slot');
+                    } else if (isOccupied) {
+                        slot.classList.add('taken');
+                    } else {
+                        slot.classList.add('available');
+                    }
+                } else {
+                    slot.setAttribute('contenteditable', 'false');
+                    slot.classList.remove('my-slot', 'taken');
+                    slot.classList.add('available');
+                }
+            });
+            console.log("Permissões da tabela atualizadas.");
+        }
+
+        function getSlotId(slot) {
+            const cell = slot.closest('td');
+            const rowIndex = cell.parentNode.rowIndex;
+            const cellIndex = cell.cellIndex;
+            const slotIndex = Array.from(cell.children).indexOf(slot);
+            return `schedule-row${rowIndex}-col${cellIndex}-slot${slotIndex}`;
+        }
+
+        function saveSlotData(slot) {
+            const slotId = getSlotId(slot);
+            const content = slot.textContent.trim();
+            
+            if (content === '') {
+                localStorage.removeItem(slotId);
+                slot.removeAttribute('data-user-email');
+            } else {
+                const data = {
+                    name: content,
+                    email: currentUserEmail
+                };
+                localStorage.setItem(slotId, JSON.stringify(data));
+                slot.dataset.userEmail = currentUserEmail;
+            }
+        }
+
+        function loadTableData() {
+            const slots = document.querySelectorAll('.slot');
+            slots.forEach(slot => {
+                const slotId = getSlotId(slot);
+                const savedData = localStorage.getItem(slotId);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    slot.textContent = data.name;
+                    slot.dataset.userEmail = data.email;
+                }
+            });
+            console.log("Dados do LocalStorage carregados.");
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTableData();
+            updateTablePermissions();
+
+            document.addEventListener('blur', (event) => {
+                if (event.target.classList.contains('slot') && event.target.getAttribute('contenteditable') === 'true') {
+                    saveSlotData(event.target);
+                    updateTablePermissions();
+                }
+            }, true);
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' && event.target.classList.contains('slot')) {
+                    event.preventDefault();
+                    event.target.blur();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
